@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#101826">
+    <meta name="description" content="A peer-to-peer WebRTC collaborative whiteboard.">
+    <title>CanvasRoom — WebRTC Workspace</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="workspace" aria-label="Collaborative whiteboard">
+        <div class="board-grid" aria-hidden="true"></div>
+        <canvas id="board" aria-label="Shared drawing canvas"></canvas>
+        <div id="remote-cursors" class="remote-cursors" aria-hidden="true"></div>
+
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <div>
+                    <strong>CanvasRoom</strong>
+                    <span>WebRTC workspace</span>
+                </div>
+            </div>
+
+            <div class="room-pill">
+                <span class="room-label">ROOM</span>
+                <strong id="room-code">—</strong>
+                <button id="copy-link" class="icon-button" type="button" aria-label="Copy room invite link" title="Copy room link">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h11v11H8z"></path><path d="M5 16H4V5h11v1"></path></svg>
+                </button>
+            </div>
+
+            <div class="presence">
+                <div id="avatars" class="avatars" aria-label="People in room"></div>
+                <div class="connection-copy">
+                    <span id="connection-dot" class="status-dot"></span>
+                    <span id="connection-text">Not connected</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="toolbar" aria-label="Drawing tools">
+            <div class="tool-group">
+                <button class="tool-button active" type="button" data-tool="pencil" aria-pressed="true" aria-label="Pencil" title="Pencil (P)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.4-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.4 16 4 20Z"></path><path d="m14.7 6.7 2.6 2.6"></path></svg>
+                </button>
+                <button class="tool-button" type="button" data-tool="eraser" aria-pressed="false" aria-label="Eraser" title="Eraser (E)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 20-4-4 10-10a2.8 2.8 0 0 1 4 0l.5.5a2.8 2.8 0 0 1 0 4L8.5 20h-1Z"></path><path d="m11 9 4 4"></path><path d="M8 20h12"></path></svg>
+                </button>
+            </div>
+
+            <span class="divider" aria-hidden="true"></span>
+
+            <div class="color-controls" aria-label="Stroke color">
+                <button class="color-swatch selected" type="button" data-color="#1b2333" style="--swatch:#1b2333" aria-label="Ink color"></button>
+                <button class="color-swatch" type="button" data-color="#3867f4" style="--swatch:#3867f4" aria-label="Blue color"></button>
+                <button class="color-swatch" type="button" data-color="#eb5a46" style="--swatch:#eb5a46" aria-label="Coral color"></button>
+                <button class="color-swatch" type="button" data-color="#168f7a" style="--swatch:#168f7a" aria-label="Green color"></button>
+                <label class="custom-color" title="Custom color">
+                    <input id="custom-color" type="color" value="#8b5cf6" aria-label="Choose custom color">
+                    <span aria-hidden="true">+</span>
+                </label>
+            </div>
+
+            <label class="width-control" title="Stroke width">
+                <span id="width-preview" aria-hidden="true"></span>
+                <input id="stroke-width" type="range" min="2" max="28" value="5" aria-label="Stroke width">
+            </label>
+
+            <span class="divider" aria-hidden="true"></span>
+
+            <div class="tool-group">
+                <button id="undo" class="tool-button" type="button" aria-label="Undo" title="Undo (Ctrl/Cmd + Z)" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"></path><path d="M5 12h9a5 5 0 0 1 5 5"></path></svg>
+                </button>
+                <button id="redo" class="tool-button" type="button" aria-label="Redo" title="Redo (Ctrl/Cmd + Shift + Z)" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 5 5-5 5"></path><path d="M19 12h-9a5 5 0 0 0-5 5"></path></svg>
+                </button>
+                <button id="clear" class="tool-button" type="button" aria-label="Clear board" title="Clear board" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"></path><path d="m9 7 .5-2h5l.5 2"></path><path d="m7 7 1 13h8l1-13"></path></svg>
+                </button>
+                <button id="download" class="tool-button" type="button" aria-label="Download board" title="Download PNG">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <aside class="transport-card" aria-label="Connection architecture">
+            <span class="transport-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 12a5 5 0 0 1 5-5"></path><path d="M17 12a5 5 0 0 0-5-5"></path><circle cx="5" cy="14" r="2"></circle><circle cx="19" cy="14" r="2"></circle><path d="M7 14h10"></path></svg>
+            </span>
+            <div>
+                <strong>Peer-to-peer canvas</strong>
+                <span>Strokes travel over RTCDataChannel</span>
+            </div>
+        </aside>
+    </main>
+
+    <div id="join-overlay" class="join-overlay">
+        <section class="join-card" aria-labelledby="join-title">
+            <div class="join-visual" aria-hidden="true">
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <span class="node node-a"></span>
+                <span class="node node-b"></span>
+                <span class="node node-c"></span>
+                <div class="visual-mark"></div>
+            </div>
+            <div class="eyebrow">LIVE COLLABORATION</div>
+            <h1 id="join-title">Draw together,<br>without the delay.</h1>
+            <p>Socket.IO introduces the peers. WebRTC carries the shared canvas directly between them.</p>
+
+            <form id="join-form">
+                <label>
+                    <span>Your name</span>
+                    <input id="display-name" name="name" maxlength="32" autocomplete="name" placeholder="Kanan" required>
+                </label>
+                <label>
+                    <span>Room code</span>
+                    <div class="room-input-row">
+                        <input id="room-input" name="room" maxlength="24" autocomplete="off" spellcheck="false" required>
+                        <button id="new-room" type="button">New code</button>
+                    </div>
+                </label>
+                <button id="join-button" class="primary-button" type="submit">
+                    <span>Enter workspace</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg>
+                </button>
+                <p id="join-error" class="form-error" role="alert"></p>
+            </form>
+
+            <div class="join-note">
+                <span class="secure-dot"></span>
+                No account required. Room state stays with active peers.
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="live-region" class="sr-only" aria-live="polite"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="state.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
