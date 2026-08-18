@@ -2,7 +2,7 @@
 
 A real-time shared whiteboard built with HTML5 Canvas, WebRTC RTCDataChannels, Socket.IO signaling, Node.js, and Express.
 
-## What the application genuinely does
+## What the application does
 
 - Socket.IO creates rooms and relays WebRTC offers, answers, and ICE candidates.
 - Canvas strokes, cursors, operation events, and state snapshots travel peer-to-peer through WebRTC data channels.
@@ -19,21 +19,6 @@ npm start
 ```
 
 Open `http://localhost:3000`, create a room, copy its link, and open that link in a second browser or incognito window.
-
-## Deploy to Render
-
-1. Push this folder to a GitHub repository.
-2. In Render, choose **New > Blueprint** and select the repository.
-3. Render reads `render.yaml`; approve the `webrtc-collaborative-workspace` web service.
-4. After deployment, open the Render URL in two browsers and join the same room.
-
-You can also create a normal Render Web Service with:
-
-- Build command: `npm ci`
-- Start command: `npm start`
-- Health check: `/health`
-
-No environment variables are required.
 
 ## Architecture
 
